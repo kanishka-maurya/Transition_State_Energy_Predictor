@@ -190,3 +190,48 @@ MLP_MAX_ITER = 1000
 
 
 DEFAULT_RANDOM_SEED = 42
+
+
+# ==========================================================
+# Structural Descriptors
+# ==========================================================
+
+STRUCTURAL_DESCRIPTOR_COLUMNS = [
+
+    "t_n_c",
+    "t_n_h",
+    "t_n_o",
+    "mw",
+    "logp",
+    "balaban",
+    "hall"
+
+]
+
+
+# ==========================================================
+# Molecular Fingerprints
+# ==========================================================
+
+BOND_COLUMNS = [
+
+    "O0", "O1", "C0", "C1", "C2", "C3",
+    "C-H", "C-O0", "C-O1", "C=O", "O-H",
+    "C0-C0", "C0-C1", "C0-C2", "C0-C3", "C1-C1", "C1-C2"
+
+]
+
+
+# ==========================================================
+# Master Dataset Column Renaming
+# ==========================================================
+
+MASTER_COLUMN_RENAME_MAP = {
+
+    "catalyst": "Catalyst",
+    "reaction": "Reaction",
+    "direction": "Direction",
+    "Pauling_EN": "pauling_electronegativity",
+    "Allen_EN": "allen_en",
+
+}

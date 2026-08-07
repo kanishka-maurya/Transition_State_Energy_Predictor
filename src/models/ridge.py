@@ -7,7 +7,6 @@ class RidgeModel(BaseModel):
     Wrapper class for Scikit-Learn Ridge Regression model.
     """
 
-
     def __init__(self, **params):
         """
         Initialize Ridge Regression model.
@@ -24,11 +23,8 @@ class RidgeModel(BaseModel):
             solver="auto"
         )
         """
-
         self.params = params
-
         self.model = Ridge(**self.params)
-
 
     def fit(self, X_train, y_train):
         """
@@ -50,11 +46,8 @@ class RidgeModel(BaseModel):
             Returning self maintains a consistent interface
             across all model wrappers in this project.
         """
-
         self.model.fit(X_train, y_train)
-
         return self
-
 
     def predict(self, X_test):
         """
@@ -70,9 +63,7 @@ class RidgeModel(BaseModel):
         predictions : array
             Predicted target values.
         """
-
         return self.model.predict(X_test)
-
 
     def get_model(self):
         """
@@ -81,9 +72,7 @@ class RidgeModel(BaseModel):
         This can be used for accessing Ridge-specific
         attributes such as coefficients.
         """
-
         return self.model
-
 
     def get_params(self):
         """
@@ -94,9 +83,7 @@ class RidgeModel(BaseModel):
         dict
             Model hyperparameters.
         """
-
         return self.params
-
 
     def set_params(self, **params):
         """
@@ -109,9 +96,6 @@ class RidgeModel(BaseModel):
         params : dict
             Updated hyperparameters.
         """
-
         self.params.update(params)
-
         self.model.set_params(**params)
-
         return self

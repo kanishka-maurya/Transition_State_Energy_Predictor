@@ -5,7 +5,6 @@ from sklearn.metrics import (
 )
 import numpy as np
 
-
 def calculate_metrics(y_true, y_pred):
     """
     Calculate regression evaluation metrics.
@@ -24,12 +23,10 @@ def calculate_metrics(y_true, y_pred):
         Dictionary containing MAE, RMSE and R2 score.
     """
 
-
     mae = mean_absolute_error(
         y_true,
         y_pred
     )
-
 
     rmse = np.sqrt(
         mean_squared_error(
@@ -38,12 +35,10 @@ def calculate_metrics(y_true, y_pred):
         )
     )
 
-
     r2 = r2_score(
         y_true,
         y_pred
     )
-
 
     return {
         "MAE": mae,

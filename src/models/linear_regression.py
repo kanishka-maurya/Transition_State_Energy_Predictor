@@ -16,11 +16,8 @@ class LinearRegressionModel(BaseModel):
         params : dict
             Hyperparameters for LinearRegression estimator.
         """
-
         self.params = params
-
         self.model = LinearRegression(**self.params)
-
 
     def fit(self, X_train, y_train):
         """
@@ -53,11 +50,8 @@ class LinearRegressionModel(BaseModel):
         - get_model()
 
     """
-
         self.model.fit(X_train, y_train)
-
         return self
-
 
     def predict(self, X_test):
         """
@@ -73,25 +67,19 @@ class LinearRegressionModel(BaseModel):
         predictions : array
             Predicted target values
         """
-
         return self.model.predict(X_test)
-
 
     def get_model(self):
         """
         Return underlying sklearn estimator.
         """
-
         return self.model
-
 
     def get_params(self):
         """
         Return model parameters.
         """
-
         return self.params
-
 
     def set_params(self, **params):
         """
@@ -99,9 +87,6 @@ class LinearRegressionModel(BaseModel):
 
         Used by hyperparameter tuning.
         """
-
         self.params.update(params)
-
         self.model.set_params(**params)
-
         return self

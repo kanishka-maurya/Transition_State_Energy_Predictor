@@ -15,9 +15,6 @@ class ModelComparison:
     """
     Compare performance of different ML models.
     """
-
-
-
     def __init__(
         self,
         result_directory="results"
@@ -30,11 +27,9 @@ class ModelComparison:
         result_directory : str
             Directory containing saved results.
         """
-
         self.result_directory = Path(
             result_directory
         )
-
 
 
     def load_results(self):
@@ -46,14 +41,10 @@ class ModelComparison:
         list
             List of experiment results.
         """
-
         results = []
-
-
         for file in self.result_directory.glob(
             "*.json"
         ):
-
             with open(
                 file,
                 "r"
@@ -62,8 +53,6 @@ class ModelComparison:
                 results.append(
                     json.load(f)
                 )
-
-
         return results
 
 
@@ -76,16 +65,11 @@ class ModelComparison:
         -------
         pandas.DataFrame
         """
-
         results = self.load_results()
-
-
         comparison = []
 
 
         for result in results:
-
-
             row = {
 
                 "Model":
@@ -160,16 +144,11 @@ class ModelComparison:
         """
 
         df = self.create_comparison_table()
-
-
         ascending = True
 
 
         if "R2" in metric:
-
             ascending = False
-
-
 
         return df.sort_values(
             by=metric,

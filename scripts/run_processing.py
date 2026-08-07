@@ -2,30 +2,27 @@ import os
 import sys
 import pandas as pd
 
-
 # Add project root to Python path
+
 PROJECT_ROOT = os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))
 )
 
 sys.path.append(PROJECT_ROOT)
 
-
-from src.features.smiles_generator import SMILESGenerator
-from src.features.structural_descriptors import StructuralDescriptorGenerator
-from src.features.reaction_features import ReactionFeatureBuilder
-from src.features.molecular_fingerprints import MolecularFingerprintGenerator
-from src.features.feature_merging import FingerprintFeatureMerger
-
+from data_processing.features.smiles_generator import SMILESGenerator
+from data_processing.features.structural_descriptors import StructuralDescriptorGenerator
+from data_processing.features.reaction_features import ReactionFeatureBuilder
+from data_processing.features.molecular_fingerprints import MolecularFingerprintGenerator
+from data_processing.features.feature_merging import FingerprintFeatureMerger
 
 # ==========================================================
 # Paths
 # ==========================================================
 
-RAW_DIR = "data/raw"
-INTERIM_DIR = "data/interim"
-PROCESSED_DIR = "data/processed"
-
+RAW_DIR = "artifacts/raw"
+INTERIM_DIR = "artifacts/interim"
+PROCESSED_DIR = "artifacts/processed"
 
 RAW_DATASET = os.path.join(
     RAW_DIR,
@@ -34,9 +31,8 @@ RAW_DATASET = os.path.join(
 
 POSCAR_FILE = os.path.join(
     RAW_DIR,
-    "POSCAR"
+    "poscar.txt"
 )
-
 
 SMILES_FILE = os.path.join(
     INTERIM_DIR,
@@ -62,7 +58,6 @@ FINAL_DATASET = os.path.join(
     PROCESSED_DIR,
     "final_dataset.csv"
 )
-
 
 # ==========================================================
 # Create directories
@@ -91,16 +86,13 @@ def run_processing():
     print(" STARTING PROCESSING PIPELINE ")
     print("==============================\n")
 
-
     create_directories()
-
 
     # ------------------------------------------------------
     # Step 1: Generate SMILES
     # ------------------------------------------------------
 
     print("\n[1/6] Generating SMILES...\n")
-
 
     smiles_generator = SMILESGenerator(
         input_path=POSCAR_FILE,
@@ -109,14 +101,11 @@ def run_processing():
 
     smiles_generator.generate()
 
-
-
     # ------------------------------------------------------
     # Step 2: Generate Structural Descriptors
     # ------------------------------------------------------
 
     print("\n[2/6] Generating structural descriptors...\n")
-
 
     descriptor_generator = StructuralDescriptorGenerator(
         input_path=SMILES_FILE,
@@ -125,14 +114,11 @@ def run_processing():
 
     descriptor_generator.generate()
 
-
-
     # ------------------------------------------------------
     # Step 3: Build Reaction Structural Features
     # ------------------------------------------------------
 
     print("\n[3/6] Building reaction structural features...\n")
-
 
     reaction_builder = ReactionFeatureBuilder(
         master_path=RAW_DATASET,
@@ -142,14 +128,11 @@ def run_processing():
 
     reaction_builder.build()
 
-
-
     # ------------------------------------------------------
     # Step 4: Generate Molecular Fingerprints
     # ------------------------------------------------------
 
     print("\n[4/6] Generating molecular fingerprints...\n")
-
 
     fingerprint_generator = MolecularFingerprintGenerator(
         input_path=SMILES_FILE,
@@ -158,14 +141,11 @@ def run_processing():
 
     fingerprint_generator.generate()
 
-
-
     # ------------------------------------------------------
     # Step 5: Merge Fingerprint Features
     # ------------------------------------------------------
 
     print("\n[5/6] Merging fingerprint features...\n")
-
 
     merger = FingerprintFeatureMerger(
         master_path=REACTION_FEATURE_FILE,
@@ -175,42 +155,29 @@ def run_processing():
 
     final_df = merger.merge()
 
-
-
     # ------------------------------------------------------
     # Step 6: Remove missing target values
     # ------------------------------------------------------
 
     print("\n[6/6] Cleaning target column...\n")
 
-
-    final_df = pd.read_excel(
-        FINAL_DATASET
-    )
-
-
     before = len(final_df)
-
 
     final_df = final_df.dropna(
         subset=["delta_g"]
     )
 
-
     after = len(final_df)
 
-
     print(
-        f"Removed {before-after} rows "
+        f"Removed {before - after} rows "
         "with missing delta_g values."
     )
-
 
     final_df.to_csv(
         FINAL_DATASET,
         index=False
     )
-
 
     print("\n==============================")
     print(" PROCESSING COMPLETED ")
@@ -223,7 +190,6 @@ def run_processing():
     print(
         f"Final shape: {final_df.shape}"
     )
-
 
 
 # ==========================================================

@@ -7,7 +7,6 @@ class LassoModel(BaseModel):
     Wrapper class for Scikit-Learn Lasso Regression model.
     """
 
-
     def __init__(self, **params):
         """
         Initialize Lasso Regression model.
@@ -24,11 +23,8 @@ class LassoModel(BaseModel):
             max_iter=10000
         )
         """
-
         self.params = params
-
         self.model = Lasso(**self.params)
-
 
     def fit(self, X_train, y_train):
         """
@@ -47,11 +43,8 @@ class LassoModel(BaseModel):
         self : LassoModel
             Returns current wrapper object.
         """
-
         self.model.fit(X_train, y_train)
-
         return self
-
 
     def predict(self, X_test):
         """
@@ -67,25 +60,19 @@ class LassoModel(BaseModel):
         predictions : array
             Predicted target values.
         """
-
         return self.model.predict(X_test)
-
 
     def get_model(self):
         """
         Return underlying sklearn Lasso estimator.
         """
-
         return self.model
-
 
     def get_params(self):
         """
         Return model parameters.
         """
-
         return self.params
-
 
     def set_params(self, **params):
         """
@@ -93,9 +80,6 @@ class LassoModel(BaseModel):
 
         Used during hyperparameter tuning.
         """
-
         self.params.update(params)
-
         self.model.set_params(**params)
-
         return self

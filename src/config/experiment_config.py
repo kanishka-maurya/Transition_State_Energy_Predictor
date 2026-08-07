@@ -1,12 +1,10 @@
 """
-Experiment Configuration
-
-This file contains experiment-specific settings.
+Experiment Configuration.
 
 Modify this file to run different experiments
-without changing the core pipeline code.
+without changing pipeline code.
 """
-
+from src.constants.constants import *
 
 # ==========================================================
 # Dataset Configuration
@@ -14,20 +12,14 @@ without changing the core pipeline code.
 
 DATA_CONFIG = {
 
-    # Target variable for prediction
-    "target_column": "energy",
+    "dataset_path":"artifacts/processed/final_dataset.csv",
 
+    "target_column":"delta_g",
 
-    # Catalyst/group column used in LOCO evaluation
-    "catalyst_column": "catalyst",
+    "catalyst_column":"catalyst",
 
-
-    # Optional unique identifier column
-    "id_column": "reaction_id"
-
+    "id_column":None
 }
-
-
 
 # ==========================================================
 # Model Configuration
@@ -35,56 +27,34 @@ DATA_CONFIG = {
 
 MODEL_CONFIG = {
 
-
-    # Models to be trained and compared
-
     "models": [
-        "linear_regression",
-        "ridge",
-        "lasso",
-        "svr",
-        "random_forest",
-        "xgboost",
-        "lightgbm",
-        "catboost",
-        "mlp"
+
+        LINEAR_REGRESSION,
+        RIDGE,
+        LASSO,
+        SVR,
+        RANDOM_FOREST,
+        XGBOOST,
+        LIGHTGBM,
+        CATBOOST,
+        MLP,
+        EXTRA_TREES,
+        DECISION_TREE
 
     ]
-
 }
 
-
-
 # ==========================================================
-# Hyperparameter Optimization Configuration
+# Tuning Configuration
 # ==========================================================
 
 TUNING_CONFIG = {
 
+    "n_trials":OPTUNA_TRIALS,
 
-    # Number of Optuna trials
-
-    "n_trials": 100,
-
-
-    # Metric used by Optuna objective
-
-    # Options:
-    # MAE
-    # RMSE
-    # R2
-
-    "optimization_metric": "RMSE",
-
-
-    # Optuna experiment name
-
-    "study_name_prefix":
-        "catalyst_prediction"
+    "optimization_metric":RMSE
 
 }
-
-
 
 # ==========================================================
 # Evaluation Configuration
@@ -92,28 +62,15 @@ TUNING_CONFIG = {
 
 EVALUATION_CONFIG = {
 
-
-    # Evaluation strategies
-
-    "strategies": [
-        "loco",
-        "stratified"
-
+    "strategies":[
+        LOCO,
+        STRATIFIED
     ],
 
+    "n_splits":5,
 
-
-    # Stratified K-Fold parameters
-
-    "n_splits": 5,
-
-    # Shuffle before splitting
-
-    "shuffle": True
-
+    "shuffle":True
 }
-
-
 
 # ==========================================================
 # Reproducibility Configuration
@@ -121,43 +78,21 @@ EVALUATION_CONFIG = {
 
 REPRODUCIBILITY_CONFIG = {
 
+    "random_seed":42,
 
-    # Global random seed
-
-    "random_seed": 42,
-
-    # Store Optuna database
-
-    "optuna_storage":
-
-        "sqlite:///optuna.db"
-
+    "optuna_storage":"sqlite:///optuna.db"
 }
 
-
-
 # ==========================================================
-# Result Configuration
+# Results Configuration
 # ==========================================================
 
 RESULT_CONFIG = {
 
+    "result_directory":"results/baseline_enriched",
 
-    # Directory where results are stored
-
-    "result_directory":
-
-        "results",
-
-    # Save format
-
-    "format":
-
-        "json"
-
+    "format":"json"
 }
-
-
 
 # ==========================================================
 # Experiment Metadata
@@ -165,15 +100,10 @@ RESULT_CONFIG = {
 
 EXPERIMENT_METADATA = {
 
+    "experiment_name":"baseline",
 
-    "experiment_name":
-
-        "catalyst_energy_prediction",
-
-
-    "description":
-
-        "Global hyperparameter tuning followed by "
-        "LOCO and Stratified K-Fold evaluation"
-
+    "description":"""
+                    Global hyperparameter tuning followed by
+                    LOCO and Stratified K-Fold evaluation.
+                """
 }

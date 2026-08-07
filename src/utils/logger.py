@@ -1,27 +1,37 @@
+"""
+Central logging utility.
+
+Provides a unified logger for the entire ML pipeline.
+
+Used by:
+- Tuning
+- Experiments
+- Evaluation
+- Result management
+"""
+
+
 import logging
 from pathlib import Path
 
 
+
 class Logger:
     """
-    Singleton logger for the entire project.
+    Singleton logger class.
 
-    Creates both:
-    - Console logger
-    - File logger
-
-    Every module should use this logger instead of print().
+    Ensures that the project uses
+    a single consistent logger instance.
     """
-
     _logger = None
 
     @classmethod
     def get_logger(
         cls,
-        name="CatalystPrediction"
+        name="TransitionStateEnergyPrediction"
     ):
         """
-        Return configured logger.
+        Create or return project logger.
 
         Parameters
         ----------
@@ -31,45 +41,59 @@ class Logger:
         Returns
         -------
         logging.Logger
+            Configured logger instance.
         """
-
+        # Return existing logger
+        # if already created
         if cls._logger is not None:
             return cls._logger
 
-        log_directory = Path("logs")
+        # Create log directory
+        log_directory = Path(
+            "logs"
+        )
 
         log_directory.mkdir(
             parents=True,
             exist_ok=True
         )
 
-        logger = logging.getLogger(name)
-
-        logger.setLevel(logging.INFO)
-
-        logger.propagate = False
-
-        formatter = logging.Formatter(
-            fmt=(
-                "%(asctime)s | "
-                "%(levelname)s | "
-                "%(name)s | "
-                "%(message)s"
-            ),
-            datefmt="%Y-%m-%d %H:%M:%S"
+        # Create logger
+        logger = logging.getLogger(
+            name
         )
 
-        console_handler = logging.StreamHandler()
-
-        console_handler.setLevel(
+        logger.setLevel(
             logging.INFO
         )
 
+        # Prevent duplicate logs
+        logger.propagate = False
+
+        # Formatting style
+        formatter = logging.Formatter(
+
+            fmt=(
+                "%(asctime)s | "
+                "%(levelname)s | "
+                "%(message)s"
+            ),
+            datefmt="%Y-%m-%d %H:%M:%S"
+
+        )
+
+        # Console handler
+        console_handler = logging.StreamHandler()
+        console_handler.setLevel(
+            logging.INFO
+        )
         console_handler.setFormatter(
             formatter
         )
 
+        # File handler
         file_handler = logging.FileHandler(
+            filename=
             log_directory / "experiment.log",
             mode="a"
         )
@@ -82,6 +106,7 @@ class Logger:
             formatter
         )
 
+        # Attach handlers
         logger.addHandler(
             console_handler
         )
@@ -90,6 +115,7 @@ class Logger:
             file_handler
         )
 
+        # Store logger instance
         cls._logger = logger
 
         return logger

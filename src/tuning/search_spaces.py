@@ -1,10 +1,15 @@
 from src.constants.constants import *
+from src.utils.logger import Logger
+
+logger = Logger.get_logger()
 
 
 class SearchSpace:
     """
     Factory class for generating Optuna hyperparameter search spaces.
     """
+
+    SEARCH_SPACES = {}
 
     @staticmethod
     def get_search_space(trial, model_name):
@@ -22,13 +27,20 @@ class SearchSpace:
         Returns
         -------
         dict
-            Dictionary containing sampled hyperparameters.
+            Sampled hyperparameters.
         """
 
         model_name = model_name.lower()
 
-        if model_name not in SearchSpace.SEARCH_SPACES:
+        logger.info(
+            f"Generating search space for model: {model_name} "
+            f"(Trial {trial.number})"
+        )
 
+        if model_name not in SearchSpace.SEARCH_SPACES:
+            logger.error(
+                f"Unsupported model '{model_name}'."
+            )
             raise ValueError(
                 f"Unsupported model '{model_name}'. "
                 f"Supported models: {sorted(SUPPORTED_MODELS)}"
@@ -38,7 +50,13 @@ class SearchSpace:
             model_name
         ]
 
-        return search_space_function(trial)
+        params = search_space_function(trial)
+
+        logger.info(
+            f"Trial {trial.number} parameters: {params}"
+        )
+
+        return params
 
     # ==========================================================
     # Individual Search Spaces
@@ -46,27 +64,21 @@ class SearchSpace:
 
     @staticmethod
     def _linear_regression(trial):
-
         return {}
 
     @staticmethod
     def _ridge(trial):
-
         return {
-
             "alpha": trial.suggest_float(
                 "alpha",
                 *RIDGE_ALPHA,
                 log=True
             )
-
         }
 
     @staticmethod
     def _lasso(trial):
-
         return {
-
             "alpha": trial.suggest_float(
                 "alpha",
                 *LASSO_ALPHA,
@@ -77,14 +89,11 @@ class SearchSpace:
                 "max_iter",
                 *LASSO_MAX_ITER
             )
-
         }
 
     @staticmethod
     def _svr(trial):
-
         return {
-
             "C": trial.suggest_float(
                 "C",
                 *SVR_C,
@@ -106,14 +115,11 @@ class SearchSpace:
                 "gamma",
                 SVR_GAMMA
             )
-
         }
 
     @staticmethod
     def _random_forest(trial):
-
         return {
-
             "n_estimators": trial.suggest_int(
                 "n_estimators",
                 *RF_N_ESTIMATORS
@@ -138,14 +144,69 @@ class SearchSpace:
                 "max_features",
                 RF_MAX_FEATURES
             )
+        }
 
+    @staticmethod
+    def _extra_trees(trial):
+        return {
+            "n_estimators": trial.suggest_int(
+                "n_estimators",
+                *EXTRA_TREES_N_ESTIMATORS
+            ),
+
+            "max_depth": trial.suggest_int(
+                "max_depth",
+                *EXTRA_TREES_MAX_DEPTH
+            ),
+
+            "min_samples_split": trial.suggest_int(
+                "min_samples_split",
+                *EXTRA_TREES_MIN_SAMPLES_SPLIT
+            ),
+
+            "min_samples_leaf": trial.suggest_int(
+                "min_samples_leaf",
+                *EXTRA_TREES_MIN_SAMPLES_LEAF
+            ),
+
+            "max_features": trial.suggest_categorical(
+                "max_features",
+                EXTRA_TREES_MAX_FEATURES
+            )
+        }
+
+    @staticmethod
+    def _decision_tree(trial):
+        return {
+            "max_depth": trial.suggest_int(
+                "max_depth",
+                *DECISION_TREE_MAX_DEPTH
+            ),
+
+            "min_samples_split": trial.suggest_int(
+                "min_samples_split",
+                *DECISION_TREE_MIN_SAMPLES_SPLIT
+            ),
+
+            "min_samples_leaf": trial.suggest_int(
+                "min_samples_leaf",
+                *DECISION_TREE_MIN_SAMPLES_LEAF
+            ),
+
+            "max_features": trial.suggest_categorical(
+                "max_features",
+                DECISION_TREE_MAX_FEATURES
+            ),
+
+            "criterion": trial.suggest_categorical(
+                "criterion",
+                DECISION_TREE_CRITERION
+            )
         }
 
     @staticmethod
     def _xgboost(trial):
-
         return {
-
             "n_estimators": trial.suggest_int(
                 "n_estimators",
                 *XGB_N_ESTIMATORS
@@ -176,14 +237,11 @@ class SearchSpace:
                 "gamma",
                 *XGB_GAMMA
             )
-
         }
 
     @staticmethod
     def _lightgbm(trial):
-
         return {
-
             "n_estimators": trial.suggest_int(
                 "n_estimators",
                 *LGB_N_ESTIMATORS
@@ -214,14 +272,11 @@ class SearchSpace:
                 "colsample_bytree",
                 *LGB_COLSAMPLE_BYTREE
             )
-
         }
 
     @staticmethod
     def _catboost(trial):
-
         return {
-
             "iterations": trial.suggest_int(
                 "iterations",
                 *CAT_ITERATIONS
@@ -242,14 +297,11 @@ class SearchSpace:
                 "l2_leaf_reg",
                 *CAT_L2_LEAF_REG
             )
-
         }
 
     @staticmethod
     def _mlp(trial):
-
         return {
-
             "hidden_layer_sizes": trial.suggest_categorical(
                 "hidden_layer_sizes",
                 MLP_HIDDEN_LAYER_SIZES
@@ -273,24 +325,25 @@ class SearchSpace:
             ),
 
             "max_iter": MLP_MAX_ITER
-
         }
 
 
 # ==========================================================
-# Registry
+# Register Search Spaces
 # ==========================================================
 
-SearchSpace.SEARCH_SPACES = {
+SearchSpace.SEARCH_SPACES.update({
 
     LINEAR_REGRESSION: SearchSpace._linear_regression,
     RIDGE: SearchSpace._ridge,
     LASSO: SearchSpace._lasso,
     SVR: SearchSpace._svr,
     RANDOM_FOREST: SearchSpace._random_forest,
+    EXTRA_TREES: SearchSpace._extra_trees,
+    DECISION_TREE: SearchSpace._decision_tree,
     XGBOOST: SearchSpace._xgboost,
     LIGHTGBM: SearchSpace._lightgbm,
     CATBOOST: SearchSpace._catboost,
-    MLP: SearchSpace._mlp,
+    MLP: SearchSpace._mlp
 
-}
+})

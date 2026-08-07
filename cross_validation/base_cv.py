@@ -1,25 +1,19 @@
 import pandas as pd
 from abc import ABC, abstractmethod
 
-
-
 class BaseExperiment(ABC):
     """
     Abstract base class for experiments.
     """
-
-
     def __init__(
         self,
         model_name,
         optimization_metric,
         n_trials
     ):
-
         self.model_name = model_name
         self.optimization_metric = optimization_metric
         self.n_trials = n_trials
-
 
     def create_summary(
         self,
@@ -39,8 +33,6 @@ class BaseExperiment(ABC):
         dict
             Summary statistics.
         """
-
-
         summary = {
 
             "mean_MAE":
@@ -64,16 +56,11 @@ class BaseExperiment(ABC):
                 results_df["R2"].std()
 
         }
-
-
         return summary
-
-
 
     @abstractmethod
     def run(self):
         """
         Execute experiment.
         """
-
         pass

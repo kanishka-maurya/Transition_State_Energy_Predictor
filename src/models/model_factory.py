@@ -7,6 +7,8 @@ from src.models.xgboost import XGBoostModel
 from src.models.lightgbm import LightGBMModel
 from src.models.catboost import CatBoostModel
 from src.models.mlp import MLPModel
+from src.models.extra_trees import ExtraTreesModel
+from src.models.decision_tree import DecisionTreeModel
 
 from src.constants.constants import (
     LINEAR_REGRESSION,
@@ -18,6 +20,8 @@ from src.constants.constants import (
     LIGHTGBM,
     CATBOOST,
     MLP,
+    EXTRA_TREES,
+    DECISION_TREE,
     SUPPORTED_MODELS,
 )
 
@@ -41,6 +45,8 @@ class ModelFactory:
         LIGHTGBM: LightGBMModel,
         CATBOOST: CatBoostModel,
         MLP: MLPModel,
+        EXTRA_TREES: ExtraTreesModel,
+        DECISION_TREE: DecisionTreeModel
     }
 
     @staticmethod

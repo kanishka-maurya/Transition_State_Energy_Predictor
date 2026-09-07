@@ -9,6 +9,7 @@ from src.models.catboost import CatBoostModel
 from src.models.mlp import MLPModel
 from src.models.extra_trees import ExtraTreesModel
 from src.models.decision_tree import DecisionTreeModel
+from src.models.ensemble_model import EnsembleModel
 
 from src.constants.constants import (
     LINEAR_REGRESSION,
@@ -24,6 +25,8 @@ from src.constants.constants import (
     DECISION_TREE,
     SUPPORTED_MODELS,
 )
+
+ENSEMBLE = "ensemble"
 
 
 class ModelFactory:
@@ -46,7 +49,8 @@ class ModelFactory:
         CATBOOST: CatBoostModel,
         MLP: MLPModel,
         EXTRA_TREES: ExtraTreesModel,
-        DECISION_TREE: DecisionTreeModel
+        DECISION_TREE: DecisionTreeModel,
+        ENSEMBLE: EnsembleModel
     }
 
     @staticmethod
@@ -70,12 +74,40 @@ class ModelFactory:
 
         model_name = model_name.lower()
 
-        if model_name not in ModelFactory.MODELS:
+        if (
+            model_name not in ModelFactory.MODELS
+            and model_name != ENSEMBLE
+        ):
             raise ValueError(
                 f"Unknown model '{model_name}'. "
                 f"Supported models: {sorted(SUPPORTED_MODELS)}"
             )
 
+        if model_name == MLP:
+            params = ModelFactory._resolve_mlp_params(params)
+
         model_class = ModelFactory.MODELS[model_name]
 
         return model_class(**params)
+
+    @staticmethod
+    def _resolve_mlp_params(params):
+        """
+        Optuna categorical choices must be plain strings to survive a
+        round-trip through RDB storage (sqlite) without corruption, so
+        MLP_HIDDEN_LAYER_SIZES is defined as strings like "64" or
+        "128-64". Convert that string back into the tuple-of-ints
+        MLPRegressor actually expects. Handles params coming from a
+        fresh Optuna trial as well as params reloaded from a saved
+        JSON file (ParamsStore) -- both arrive as the same string form.
+        """
+
+        hidden_layer_sizes = params.get("hidden_layer_sizes")
+
+        if isinstance(hidden_layer_sizes, str):
+            params = dict(params)
+            params["hidden_layer_sizes"] = tuple(
+                int(x) for x in hidden_layer_sizes.split("-")
+            )
+
+        return params

@@ -3,7 +3,7 @@ import re
 import subprocess
 import tempfile
 from collections import Counter
-
+from IPython.display import display
 import openpyxl
 import pandas as pd
 from rdkit import Chem
@@ -451,9 +451,6 @@ class SMILESGenerator:
         """
 
         try:
-
-            from rdkit.Chem.Draw import IPythonConsole  # noqa: F401
-            from IPython.display import display
 
             mol = Chem.MolFromSmiles(smiles)
 

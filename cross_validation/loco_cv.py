@@ -3,6 +3,7 @@ from src.models.model_factory import ModelFactory
 from src.evaluation.model_evaluator import ModelEvaluator
 from cross_validation.base_cv import BaseExperiment
 from src.utils.logger import Logger
+from src.preprocessing.preprocessing import Preprocessor
 
 logger = Logger.get_logger()
 
@@ -102,16 +103,53 @@ class LOCOExperiment(BaseExperiment):
                 self.target_column
             ].reset_index(drop=True)
 
+            print("\n========== TARGET DEBUG ==========")
+            print("target_column:", self.target_column)
+            print("target_column type:", type(self.target_column))
+
+            print("y_train type:", type(y_train))
+            print("y_train shape:", y_train.shape)
+
+            print("y_test type:", type(y_test))
+            print("y_test shape:", y_test.shape)
+
+            if isinstance(y_train, pd.DataFrame):
+                print("y_train columns:", y_train.columns.tolist())
+
+            print("==================================\n")
+            # -------------------------
+            # Preprocessing
+            # -------------------------
+
+            preprocessor = Preprocessor(
+                self.model_name
+            )
+
+            X_train, X_test = (
+                preprocessor.fit_transform_split(
+                    X_train,
+                    X_test
+                )
+            )
+
+            # -------------------------
+            # Model
+            # -------------------------
+
+            model = ModelFactory.create(
+                self.model_name,
+                **self.best_params
+            )
+
+            # -------------------------
+            # Evaluation
+            # -------------------------
+
             evaluator = ModelEvaluator(
                 X_train,
                 y_train,
                 X_test,
                 y_test
-            )
-
-            model = ModelFactory.create(
-                self.model_name,
-                **self.best_params
             )
 
             metrics = evaluator.evaluate(

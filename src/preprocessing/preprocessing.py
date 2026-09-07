@@ -10,6 +10,7 @@ from src.utils.logger import Logger
 
 logger = Logger.get_logger()
 
+ENSEMBLE = "ensemble"
 
 class Preprocessor:
     """
@@ -26,7 +27,8 @@ class Preprocessor:
         RIDGE,
         LASSO,
         SVR,
-        MLP
+        MLP,
+        ENSEMBLE
     }
 
     def __init__(self, model_name):
@@ -39,7 +41,7 @@ class Preprocessor:
             Name of the machine learning model.
         """
 
-        self.model_name = model_name
+        self.model_name = model_name.lower()
         self.scaler = None
 
         logger.info(

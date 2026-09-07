@@ -15,10 +15,10 @@ Contains:
 LINEAR_REGRESSION = "linear_regression"
 RIDGE = "ridge"
 LASSO = "lasso"
-SVR = "svr"
 RANDOM_FOREST = "random_forest"
 XGBOOST = "xgboost"
 LIGHTGBM = "lightgbm"
+SVR = "svr"
 CATBOOST = "catboost"
 MLP = "mlp"
 EXTRA_TREES = "extra_trees"
@@ -28,10 +28,10 @@ SUPPORTED_MODELS = {
     LINEAR_REGRESSION,
     RIDGE,
     LASSO,
-    SVR,
     RANDOM_FOREST,
     XGBOOST,
     LIGHTGBM,
+    SVR,
     CATBOOST,
     MLP,
     EXTRA_TREES,
@@ -148,13 +148,7 @@ CAT_L2_LEAF_REG = (1,10)
 # MLP
 # ==========================================================
 
-MLP_HIDDEN_LAYER_SIZES = [
-    (32,),
-    (64,),
-    (128,),
-    (64,32),
-    (128,64)
-]
+MLP_HIDDEN_LAYER_SIZES = ["32", "64", "128", "64-32", "128-64"]
 MLP_ACTIVATIONS = [
     "relu",
     "tanh"

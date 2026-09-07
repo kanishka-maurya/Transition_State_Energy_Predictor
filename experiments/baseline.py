@@ -3,10 +3,10 @@ import pandas as pd
 from src.models.model_factory import ModelFactory
 from cross_validation.loco_cv import LOCOExperiment
 from cross_validation.stratified_cv import StratifiedExperiment
+from cross_validation.randomized_cv import RandomizedExperiment
 from src.utils.logger import Logger
 
 logger = Logger.get_logger()
-
 
 class BaselineExperiment:
     """
@@ -44,6 +44,11 @@ class BaselineExperiment:
         )
 
         (self.result_dir / "stratified").mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        (self.result_dir / "randomized").mkdir(
             parents=True,
             exist_ok=True
         )
@@ -144,6 +149,36 @@ class BaselineExperiment:
                 f"Stratified results saved for {model_name}"
             )
 
+            # -------------------------
+            # Randomized
+            # -------------------------
+
+            logger.info(
+                f"Starting Randomized evaluation for {model_name}"
+            )
+
+            randomized = RandomizedExperiment(
+                data=dataset,
+                target_column=self.target_column,
+                exclude_column=self.catalyst_column,
+                model_name=model_name,
+                best_params={},
+                n_splits=5
+            )
+
+            randomized_result = randomized.run()
+
+            randomized_result["results"].to_csv(
+                self.result_dir /
+                "randomized" /
+                f"{model_name}.csv",
+                index=False
+            )
+
+            logger.info(
+                f"Randomized results saved for {model_name}"
+            )
+
             comparison.append({
 
                 "Model": model_name,
@@ -164,7 +199,16 @@ class BaselineExperiment:
                     stratified_result["summary"]["mean_RMSE"],
 
                 "Stratified_R2":
-                    stratified_result["summary"]["mean_R2"]
+                    stratified_result["summary"]["mean_R2"],
+
+                "Randomized_MAE":
+                    randomized_result["summary"]["mean_MAE"],
+
+                "Randomized_RMSE":
+                    randomized_result["summary"]["mean_RMSE"],
+
+                "Randomized_R2":
+                    randomized_result["summary"]["mean_R2"]
 
             })
 

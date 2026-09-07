@@ -4,6 +4,7 @@ from src.models.model_factory import ModelFactory
 from src.evaluation.model_evaluator import ModelEvaluator
 from cross_validation.base_cv import BaseExperiment
 from src.utils.logger import Logger
+from src.preprocessing.preprocessing import Preprocessor
 
 logger = Logger.get_logger()
 
@@ -120,21 +121,38 @@ class StratifiedExperiment(BaseExperiment):
             )
 
             # -------------------------------------------------
-            # Model evaluation
+            # Preprocessing
             # -------------------------------------------------
 
-            evaluator = ModelEvaluator(
-
-                X_train,
-                y_train,
-                X_test,
-                y_test
-
+            preprocessor = Preprocessor(
+                self.model_name
             )
+
+            X_train, X_test = (
+                preprocessor.fit_transform_split(
+                    X_train,
+                    X_test
+                )
+            )
+
+            # -------------------------------------------------
+            # Model
+            # -------------------------------------------------
 
             model = ModelFactory.create(
                 self.model_name,
                 **self.best_params
+            )
+
+            # -------------------------------------------------
+            # Model evaluation
+            # -------------------------------------------------
+
+            evaluator = ModelEvaluator(
+                X_train,
+                y_train,
+                X_test,
+                y_test
             )
 
             metrics = evaluator.evaluate(
